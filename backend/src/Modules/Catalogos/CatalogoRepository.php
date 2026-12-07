@@ -174,38 +174,43 @@ final class CatalogoRepository implements RepositorioCatalogo
             throw $e;
         }
     }
-    public function nuevoPrecio(int $idRuta, array $datos, string $hoy, callable $decidir): ?array
+    /**
+     * Nuevo precio con usp_Ruta_NuevoPrecio: cierra la vigencia anterior y registra la nueva fila. El PROCEDIMIENTO es dueño de la
+     * transacción (COMMIT si todo sale bien; ROLLBACK y la tarifa anterior queda intacta si algo falla). null = la tarifa no existe.
+     */
+    public function nuevoPrecio(int $idRuta, array $datos, string $hoy): ?array
     {
         $pdo = Database::conexion();
-        $pdo->beginTransaction();
+        $sentencia = $pdo->prepare(
+            'EXEC dbo.usp_Ruta_NuevoPrecio @idRuta = :id, @precioBase = :base, @precioPorKm = :km, @distanciaKm = :dist,
+                    @tiempoHoras = :horas, @hoy = :hoy, @idRutaNueva = :nueva',
+        );
+        $sentencia->bindValue(':id', $idRuta, PDO::PARAM_INT);
+        $sentencia->bindValue(':base', $datos['precioBase'], PDO::PARAM_STR);
+        $sentencia->bindValue(':km', $datos['precioPorKm'], PDO::PARAM_STR);
+        $sentencia->bindValue(':dist', $datos['distanciaKm'], PDO::PARAM_STR);
+        $sentencia->bindValue(':horas', $datos['tiempoHoras'], PDO::PARAM_INT);
+        $sentencia->bindValue(':hoy', $hoy, PDO::PARAM_STR);
+        $nueva = 0;
+        $sentencia->bindParam(':nueva', $nueva, PDO::PARAM_INT | PDO::PARAM_INPUT_OUTPUT, 4);
         try {
-            $actual = $this->uno(
-                $pdo,
-                "SELECT idSucursalOrigen, idSucursalDestino, tipoEnvio, CONVERT(VARCHAR(10), vigenteDesde, 23) AS vigenteDesde, CONVERT(VARCHAR(10), vigenteHasta, 23) AS vigenteHasta
-                 FROM Ruta WITH (UPDLOCK, HOLDLOCK) WHERE idRuta = :id",
-                [':id' => $idRuta],
-            );
-            if ($actual === null) {
-                $pdo->rollBack();
-
+            $sentencia->execute();
+        } catch (PDOException $e) {
+            if ((int) ($e->errorInfo[1] ?? 0) === 50301) {
                 return null;
             }
-            $decidir(['vigenteDesde' => (string) $actual['vigenteDesde'], 'vigenteHasta' => $actual['vigenteHasta'] === null ? null : (string) $actual['vigenteHasta']]);
-
-            $cierre = $pdo->prepare('UPDATE Ruta SET vigenteHasta = DATEADD(DAY, -1, CAST(:hoy AS DATE)) WHERE idRuta = :id');
-            $cierre->bindValue(':hoy', $hoy, PDO::PARAM_STR);
-            $cierre->bindValue(':id', $idRuta, PDO::PARAM_INT);
-            $cierre->execute();
-            $nuevo = $this->insertarRuta($pdo, (int) $actual['idSucursalOrigen'], (int) $actual['idSucursalDestino'], $datos + ['tipoEnvio' => (string) $actual['tipoEnvio']], $hoy);
-            $pdo->commit();
-
-            return self::aRuta($this->uno($pdo, self::SELECT_RUTA . ' WHERE r.idRuta = :id', [':id' => $nuevo]) ?? []);
-        } catch (Throwable $e) {
-            $this->deshacer($pdo);
-            throw $e;
+            throw match ((int) ($e->errorInfo[1] ?? 0)) {
+                50302 => new HttpException(409, 'tarifa_cerrada', 'Esa tarifa ya no está vigente. Cambia el precio de la fila vigente.'),
+                50303 => new HttpException(409, 'tarifa_cambiada_hoy', 'Esa tarifa entró en vigor hoy; el nuevo precio puede registrarse a partir de mañana.'),
+                default => $e,
+            };
         }
-    }
+        if ((int) $nueva <= 0) {
+            throw new \RuntimeException('No se obtuvo el id de la tarifa nueva.');
+        }
 
+        return self::aRuta($this->uno($pdo, self::SELECT_RUTA . ' WHERE r.idRuta = :id', [':id' => (int) $nueva]) ?? []);
+    }
 
     public function vehiculos(): array
     {
@@ -247,11 +252,9 @@ final class CatalogoRepository implements RepositorioCatalogo
             $id = (int) $fila['idVehiculo'];
             $carga = $this->uno(
                 $pdo,
-                'SELECT COALESCE(MAX(t.peso), 0) AS maxima FROM (
-                     SELECT SUM(b.pesoKg) AS peso FROM Viaje AS v
-                     INNER JOIN Envio_Viaje AS ev ON ev.idViaje = v.idViaje
-                     INNER JOIN Bulto AS b ON b.idEnvio = ev.idEnvio
-                     WHERE v.idVehiculo = :v AND v.fechaHoraLlegada IS NULL GROUP BY v.idViaje) AS t',
+                'SELECT COALESCE(MAX(r.pesoKg), 0) AS maxima FROM vw_ViajeResumen AS r
+                 INNER JOIN Viaje AS v ON v.idViaje = r.idViaje
+                 WHERE r.idVehiculo = :v AND v.fechaHoraLlegada IS NULL',
                 [':v' => $id],
             );
             $decidir(['cargaMaximaKg' => (string) ($carga['maxima'] ?? '0')]);

@@ -69,7 +69,12 @@ final class Response
         }
 
         if ($this->cuerpo !== null) {
-            echo $this->cuerpo;
+            // Por bloques y con flush: de una sola vez, el servidor de desarrollo de PHP en Windows cortaba
+            // a veces las descargas grandes (ZIP de Power BI) antes de enviar el Content-Length completo.
+            foreach (str_split($this->cuerpo, 8192) as $bloque) {
+                echo $bloque;
+                flush();
+            }
         }
     }
 }

@@ -9,7 +9,7 @@ use Jatsa\Modules\Reservas\VentanillaService;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Tarifas;
 
-/** Pagos y Caja (diapositivas 20 y 16 y proceso de pago del informe). */
+/** Pagos y Caja. */
 final class PagoService
 {
     public const METODOS = ['EFECTIVO', 'TARJETA', 'BILLETERA', 'TRANSFERENCIA'];
@@ -80,31 +80,8 @@ final class PagoService
             throw new HttpException(422, 'datos_invalidos', 'Revisa los datos del pago.', [], $errores);
         }
 
-        $decidir = static function (array $estado) use ($sucursal, $centimos): void {
-            if (!self::esDeLaSucursal($estado, $sucursal['id'])) {
-                throw self::envioNoEncontrado();
-            }
-            if ($estado['estado'] === 'ANULADO') {
-                throw new HttpException(409, 'envio_anulado', 'El envío está anulado: no admite pagos.');
-            }
-            if ($estado['estado'] === 'ENTREGADO') {
-                throw new HttpException(409, 'envio_entregado', 'El envío ya fue entregado: no admite más pagos.');
-            }
-            if ($estado['estado'] === 'DEVUELTO') {
-                throw new HttpException(409, 'envio_devuelto', 'El envío fue devuelto: no admite pagos.');
-            }
-            $saldo = $estado['importe'] - $estado['pagado'];
-            if ($saldo <= 0) {
-                throw new HttpException(409, 'envio_pagado', 'El envío ya está pagado por completo.');
-            }
-            if ($centimos > $saldo) {
-                throw new HttpException(422, 'datos_invalidos', 'Revisa los datos del pago.', [], [
-                    'monto' => sprintf('El monto supera el saldo del envío (S/ %s).', Tarifas::formatoSoles($saldo)),
-                ]);
-            }
-        };
-
-        $idPago = $this->pagos->registrar($codigo, $sucursal['id'], Tarifas::formatoSoles((int) $centimos), $metodo, $pagadoPor, $decidir);
+        // Las reglas del cobro (envío de la sucursal, estado, saldo) se aplican en usp_Pago_Registrar, con el envío bloqueado.
+        $idPago = $this->pagos->registrar($codigo, $sucursal['id'], Tarifas::formatoSoles((int) $centimos), $metodo, $pagadoPor);
         if ($idPago === null) {
             throw self::envioNoEncontrado();
         }
@@ -126,24 +103,8 @@ final class PagoService
             throw self::pagoNoEncontrado();
         }
 
-        // Las reglas se aplican DENTRO de la transacción, con el envío bloqueado: así la entrega y la anulación no se cruzan
-        // (un envío ENTREGADO nunca queda con saldo por una anulación posterior).
-        $decidir = static function (array $contexto) use ($sucursal): void {
-            if ($contexto['pago']['idSucursal'] !== $sucursal['id']) {
-                throw self::pagoNoEncontrado();
-            }
-            if ($contexto['pago']['estadoPago'] === 'ANULADO') {
-                throw new HttpException(409, 'pago_anulado', 'El pago ya estaba anulado.');
-            }
-            if ($contexto['estadoEnvio'] === 'ENTREGADO') {
-                throw new HttpException(409, 'envio_entregado', 'El envío ya fue entregado: sus pagos ya no se anulan. Los reembolsos no se gestionan en este sistema.');
-            }
-            if ($contexto['estadoEnvio'] === 'DEVUELTO') {
-                throw new HttpException(409, 'envio_devuelto', 'El envío fue devuelto: sus pagos ya no se anulan. Los reembolsos no se gestionan en este sistema.');
-            }
-        };
-
-        $hecho = $this->pagos->anular((int) $id, $sucursal['id'], $decidir);
+        // Las reglas (pago de la sucursal, ya anulado, envío entregado o devuelto) se aplican en usp_Pago_Anular, con el envío bloqueado.
+        $hecho = $this->pagos->anular((int) $id, $sucursal['id']);
         if ($hecho === null) {
             throw self::pagoNoEncontrado();
         }
@@ -168,13 +129,10 @@ final class PagoService
         $porMetodo = $this->pagos->totalesDeSucursal($sucursal['id']);
 
         $totales = [];
-        $suma = 0;
         foreach (self::METODOS as $metodo) {
-            $centimos = $porMetodo[$metodo] ?? 0;
-            $totales[$metodo] = Tarifas::formatoSoles($centimos);
-            $suma += $centimos;
+            $totales[$metodo] = Tarifas::formatoSoles($porMetodo[$metodo] ?? 0);
         }
-        $totales['total'] = Tarifas::formatoSoles($suma);
+        $totales['total'] = Tarifas::formatoSoles($porMetodo['total'] ?? 0);   // total general: fila de ROLLUP
 
         return [
             'sucursal' => ['codigo' => $sucursal['codigo'], 'nombre' => $sucursal['nombre']],

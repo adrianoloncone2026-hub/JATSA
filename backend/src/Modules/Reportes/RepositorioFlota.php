@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Jatsa\Modules\Reportes;
 
-/** Lectura agregada para «Viajes y flota» del GERENTE (diapositiva 28). Solo lee; no contiene reglas de negocio. */
+/** Lectura agregada para «Viajes y flota» del GERENTE. Solo lee; no contiene reglas de negocio. */
 interface RepositorioFlota
 {
     public function viajesAbiertos(array $filtros): array;

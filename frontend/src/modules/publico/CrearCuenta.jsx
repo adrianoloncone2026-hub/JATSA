@@ -29,7 +29,7 @@ const INICIAL = {
 
 const ORDEN_CAMPOS = ['tipoDocumento', 'numeroDocumento', 'nombreCompleto', 'telefono', 'telefonoAuxiliar', 'correo', 'usuario', 'contrasena', 'confirmacion']
 
-// Diapositiva 10 del prototipo: con DNI se crea una cuenta CLIENTE; con RUC, una cuenta EMPRESARIO.
+// con DNI se crea una cuenta CLIENTE; con RUC, una cuenta EMPRESARIO.
 export default function CrearCuenta() {
   const { usuario: sesion, cargando } = useAuth()
   const navegar = useNavigate()

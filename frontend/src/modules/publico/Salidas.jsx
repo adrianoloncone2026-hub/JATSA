@@ -12,7 +12,7 @@ export function textoHorario(salida) {
   return salida.programado ? 'viaje programado, sin historial' : 'sin historial de salidas'
 }
 
-// Diapositiva 4 del prototipo: salidas entre sucursales. El horario habitual se calcula con las salidas reales de los últimos
+// salidas entre sucursales. El horario habitual se calcula con las salidas reales de los últimos
 export default function Salidas() {
   const [parametros, setParametros] = useSearchParams()
   const origen = parametros.get('origen') ?? ''

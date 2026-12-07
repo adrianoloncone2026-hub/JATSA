@@ -9,7 +9,7 @@ use Jatsa\Modules\Reservas\VentanillaService;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Tarifas;
 
-/** Llegadas y entregas del Administrador (diapositiva 22): viajes que vienen en camino a su agencia, envíos listos para */
+/** Llegadas y entregas del Administrador: viajes que vienen en camino a su agencia, envíos listos para */
 final class EntregaService
 {
     public const TIPOS_DOCUMENTO = ['DNI', 'RUC', 'CE', 'PAS'];

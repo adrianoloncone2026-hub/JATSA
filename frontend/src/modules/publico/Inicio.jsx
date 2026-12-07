@@ -9,7 +9,7 @@ const LEMA_LUGARES = 'Moquegua · Arequipa · Lima · Ilo'
 
 const MOSAICO = ['Cusco', 'Arequipa', 'Puno', 'Moquegua', 'Lima', 'Tacna', 'Ica', 'La Libertad', 'Loreto', 'Amazonas', 'Cajamarca', 'Piura']
 
-// Diapositiva 2 del prototipo: portada con accesos a salidas, cotizador, agencias y reserva.
+// portada con accesos a salidas, cotizador, agencias y reserva.
 export default function Inicio() {
   const { usuario } = useAuth()
 

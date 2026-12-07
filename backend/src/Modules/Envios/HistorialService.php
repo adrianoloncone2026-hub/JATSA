@@ -9,7 +9,7 @@ use Jatsa\Modules\Reservas\ReservaRepository;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Tarifas;
 
-/** Historial de envíos del CLIENTE y del EMPRESARIO (diapositivas 14 y 11): los envíos que la persona de la sesión envió o recibió, */
+/** Historial de envíos del CLIENTE y del EMPRESARIO: los envíos que la persona de la sesión envió o recibió, */
 final class HistorialService
 {
     public const ESTADOS = ['REGISTRADO', 'EN_TRANSITO', 'EN_DESTINO', 'ENTREGADO', 'DEVUELTO', 'ANULADO'];

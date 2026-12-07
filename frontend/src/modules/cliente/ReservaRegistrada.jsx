@@ -30,7 +30,7 @@ function mensajeDe(reserva) {
   }
 }
 
-// Diapositiva 13 del prototipo: confirmación de la reserva con su código. La misma pantalla sirve para «Ver reserva».
+// confirmación de la reserva con su código. La misma pantalla sirve para «Ver reserva».
 export default function ReservaRegistrada() {
   const { codigo } = useParams()
   const ubicacion = useLocation()

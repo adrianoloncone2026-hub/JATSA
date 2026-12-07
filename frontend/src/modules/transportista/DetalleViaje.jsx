@@ -8,7 +8,7 @@ import TablaCarga from '../../components/TablaCarga.jsx'
 import { useAgencias } from '../../hooks/useAgencias.js'
 import { fechaHoraBreve, horaCorta, kilosSinCeros } from '../../utils/formato.js'
 
-// Diapositiva 25 del prototipo: un viaje del transportista con su carga, y los botones «Marcar salida» y «Marcar llegada».
+// un viaje del transportista con su carga, y los botones «Marcar salida» y «Marcar llegada».
 export default function DetalleViaje() {
   const { codigo } = useParams()
   const [estado, setEstado] = useState({ fase: 'cargando', viaje: null, mensaje: '' })

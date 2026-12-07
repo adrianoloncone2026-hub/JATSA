@@ -12,7 +12,7 @@ use Jatsa\Modules\Viajes\ViajeRepository;
 use Jatsa\Modules\Viajes\ViajeService;
 use Jatsa\Shared\HttpException;
 
-/** Despacho del Administrador (diapositiva 21): viajes que salen de su agencia, programar un viaje y cargar en él los */
+/** Despacho del Administrador: viajes que salen de su agencia, programar un viaje y cargar en él los */
 final class DespachoService
 {
     public const MAX_TERMINADOS = 20;

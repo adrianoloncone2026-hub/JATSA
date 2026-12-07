@@ -7,7 +7,7 @@ use Closure;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Tarifas;
 
-/** Salidas entre sucursales (diapositivas 4 y 5): horario habitual de cada ruta calculado con las salidas REALES de los */
+/** Salidas entre sucursales: horario habitual de cada ruta calculado con las salidas REALES de los */
 final class SalidaService
 {
     public const TIPOS = ['SOBRE', 'PAQUETE', 'CARGA'];

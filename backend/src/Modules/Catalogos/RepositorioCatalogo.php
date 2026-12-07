@@ -45,12 +45,12 @@ interface RepositorioCatalogo
      */
     public function crearRuta(string $codigoOrigen, string $codigoDestino, array $datos, string $hoy, callable $decidir): array;
     /**
-     * «Nuevo precio»: en UNA transacción bloquea la fila, llama a $decidir con ['vigenteDesde' => string, 'vigenteHasta' => ?string],
+     * «Nuevo precio»: llama a usp_Ruta_NuevoPrecio, que es dueño de la transacción (cierra la vigencia anterior y registra la nueva) y aplica
+     * las reglas de tarifa cerrada o vigente desde hoy (409). Devuelve la fila nueva, o null si la tarifa no existe.
      * @param array{precioBase: string, precioPorKm: string, distanciaKm: string, tiempoHoras: int} $datos
-     * @param callable(array<string, mixed>): void $decidir
      * @return array<string, mixed>|null
      */
-    public function nuevoPrecio(int $idRuta, array $datos, string $hoy, callable $decidir): ?array;
+    public function nuevoPrecio(int $idRuta, array $datos, string $hoy): ?array;
 
 
     /** @return list<array<string, mixed>> placa, tipoVehiculo, capacidadKg, activo (bool), viajesAbiertos (int) */

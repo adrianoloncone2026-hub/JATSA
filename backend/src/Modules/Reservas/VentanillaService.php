@@ -8,7 +8,7 @@ use Jatsa\Modules\Publico\CotizadorService;
 use Jatsa\Modules\Publico\RepositorioAgencias;
 use Jatsa\Shared\HttpException;
 
-/** Ventanilla del Administrador (diapositiva 18): reservas pendientes de su agencia, búsqueda por código y */
+/** Ventanilla del Administrador: reservas pendientes de su agencia, búsqueda por código y */
 final class VentanillaService
 {
     private const TIPOS_DOCUMENTO = ['DNI', 'RUC', 'CE', 'PAS'];

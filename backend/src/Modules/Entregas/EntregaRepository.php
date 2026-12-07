@@ -15,13 +15,14 @@ final class EntregaRepository implements RepositorioEntregas
         $sentencia = Database::conexion()->prepare(
             'SELECT v.codigoViaje, v.fechaHoraSalida,
                     so.codigoSucursal AS origenCodigo, so.nombre AS origenNombre, sd.codigoSucursal AS destinoCodigo, sd.nombre AS destinoNombre,
-                    (SELECT COUNT(*) FROM Envio_Viaje AS ev WHERE ev.idViaje = v.idViaje) AS cantidadEnvios,
+                    vr.cantidadEnvios,
                     (SELECT MAX(r.tiempoHoras) FROM Ruta AS r
                       WHERE r.idSucursalOrigen = v.idSucursalOrigen AND r.idSucursalDestino = v.idSucursalDestino
                         AND r.vigenteDesde <= :hoy1 AND (r.vigenteHasta IS NULL OR r.vigenteHasta >= :hoy2)) AS horas
              FROM Viaje AS v
              INNER JOIN Sucursal AS so ON so.idSucursal = v.idSucursalOrigen
              INNER JOIN Sucursal AS sd ON sd.idSucursal = v.idSucursalDestino
+             INNER JOIN vw_ViajeResumen AS vr ON vr.idViaje = v.idViaje
              WHERE v.idSucursalDestino = :destino AND v.fechaHoraSalida IS NOT NULL AND v.fechaHoraLlegada IS NULL
              ORDER BY v.fechaHoraSalida, v.idViaje',
         );
@@ -164,10 +165,8 @@ final class EntregaRepository implements RepositorioEntregas
             }
             $idEnvio = (int) $envio['idEnvio'];
 
-            // 2) Importe y lo pagado, leídos con el envío bloqueado.
-            $importe = $this->suma($pdo, 'SELECT COALESCE(SUM(costo), 0) FROM Bulto WHERE idEnvio = :envio', $idEnvio);
-            $pagado = $this->suma($pdo, "SELECT COALESCE(SUM(monto), 0) FROM Pago WHERE idEnvio = :envio AND estadoPago = 'REGISTRADO'", $idEnvio);
-
+            // 2) Importe y lo pagado, leídos con el envío bloqueado (procedimiento con parámetros OUTPUT; esta transacción es de PHP).
+            [$importe, $pagado] = $this->saldo($pdo, $idEnvio);
             $decidir(['envio' => [
                 'idEnvio' => $idEnvio,
                 'estado' => (string) $envio['estadoEnvio'],
@@ -197,14 +196,18 @@ final class EntregaRepository implements RepositorioEntregas
         }
     }
 
-    private function suma(PDO $pdo, string $sql, int $idEnvio): int
+    /** @return array{0: int, 1: int} importe y pagado del envío, en céntimos, con usp_Envio_ObtenerSaldo (OUTPUT) */
+    private function saldo(PDO $pdo, int $idEnvio): array
     {
-        $sentencia = $pdo->prepare($sql);
+        $sentencia = $pdo->prepare('EXEC dbo.usp_Envio_ObtenerSaldo @idEnvio = :envio, @importe = :importe, @pagado = :pagado, @saldo = :saldo');
         $sentencia->bindValue(':envio', $idEnvio, PDO::PARAM_INT);
+        [$importe, $pagado, $saldo] = ['0', '0', '0'];
+        $sentencia->bindParam(':importe', $importe, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 20);
+        $sentencia->bindParam(':pagado', $pagado, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 20);
+        $sentencia->bindParam(':saldo', $saldo, PDO::PARAM_STR | PDO::PARAM_INPUT_OUTPUT, 20);
         $sentencia->execute();
-        $suma = $sentencia->fetchColumn();
         $sentencia->closeCursor();
 
-        return (int) round(((float) (string) $suma) * 100);
+        return [(int) round(((float) $importe) * 100), (int) round(((float) $pagado) * 100)];
     }
 }

@@ -21,7 +21,7 @@ const INICIAL = {
 
 const ORDEN_CAMPOS = ['numeroDocumento', 'nombreDestinatario', 'telefonoDestinatario', 'sucursalOrigen', 'sucursalDestino', 'contenido']
 
-// Diapositiva 12 del prototipo: remitente (tú), destinatario por documento, ruta, contenido y precio referencial.
+// remitente (tú), destinatario por documento, ruta, contenido y precio referencial.
 export default function NuevaReserva() {
   const navegar = useNavigate()
   const formulario = useRef(null)

@@ -7,7 +7,7 @@ use Closure;
 use DateTimeImmutable;
 use Jatsa\Shared\HttpException;
 
-/** Resumen del GERENTE (diapositiva 26): envíos del mes, cobrado, por entregar y viajes abiertos. */
+/** Resumen del GERENTE: envíos del mes, cobrado, por entregar y viajes abiertos. */
 final class ResumenService
 {
     public const ESTADOS = ['ENTREGADO', 'EN_TRANSITO', 'EN_DESTINO', 'REGISTRADO'];

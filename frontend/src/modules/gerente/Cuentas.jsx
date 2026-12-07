@@ -12,7 +12,7 @@ const NUEVA = { tipoDocumento: 'DNI', numeroDocumento: '', rol: 'TRANSPORTISTA',
 
 const documentoListo = (tipo, numero) => (tipo === 'DNI' ? /^\d{8}$/.test(numero) : /^[A-Za-z0-9]{6,12}$/.test(numero))
 
-// Diapositiva 30 del prototipo: cuentas de usuario del gerente. La cuenta de personal se crea para una persona que YA existe y todavía
+// cuentas de usuario del gerente. La cuenta de personal se crea para una persona que YA existe y todavía
 export default function Cuentas() {
   const [filtros, setFiltros] = useState(FILTROS)
   const [aplicados, setAplicados] = useState(FILTROS)

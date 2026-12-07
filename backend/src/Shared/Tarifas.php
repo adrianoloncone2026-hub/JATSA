@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Jatsa\Shared;
 
-/** Reglas de tarifa del informe de BD (sección 8.5) y del prototipo: */
+/** Reglas de tarifa del informe de BD: */
 final class Tarifas
 {
     public const LIMITES_KG = ['SOBRE' => 1, 'PAQUETE' => 30, 'CARGA' => 300];

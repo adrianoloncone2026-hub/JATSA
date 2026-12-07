@@ -1,4 +1,4 @@
-// "054201450" → "054 201 450" (9 dígitos en grupos de 3, como en el prototipo).
+// "054201450" → "054 201 450" (9 dígitos en grupos de 3).
 export function formatoTelefono(numero) {
   const texto = String(numero)
   return /^\d{9}$/.test(texto) ? `${texto.slice(0, 3)} ${texto.slice(3, 6)} ${texto.slice(6)}` : texto
@@ -36,7 +36,7 @@ export function fechaHoraCorta(fechaHoraIso) {
   return hora ? `${fechaCorta(texto)} ${hora}` : fechaCorta(texto)
 }
 
-// "2026-10-14 14:05:00" → "14/10 14:05" (fecha y hora sin el año, como en las tablas de Caja del prototipo)
+// "2026-10-14 14:05:00" → "14/10 14:05" (fecha y hora sin el año, como en las tablas de Caja)
 export function fechaHoraBreve(fechaHoraIso) {
   const texto = String(fechaHoraIso)
   const [anio, mes, dia] = texto.slice(0, 10).split('-')

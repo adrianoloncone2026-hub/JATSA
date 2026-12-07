@@ -17,7 +17,7 @@ function kg(valor) {
   return `${Number(valor).toLocaleString('en-US', { maximumFractionDigits: 2 })} kg`
 }
 
-// Diapositiva 28: Viajes y flota del GERENTE. Solo lectura. El periodo (año y mes) cuenta los viajes terminados; «En ruta ahora»
+// Viajes y flota del GERENTE. Solo lectura. El periodo (año y mes) cuenta los viajes terminados; «En ruta ahora»
 export default function ViajesFlota() {
   const anioActual = new Date().getFullYear()
   const [filtros, setFiltros] = useState({ anio: String(anioActual), mes: String(new Date().getMonth() + 1), sucursal: '', vehiculo: '', transportista: '', tipoEnvio: '' })

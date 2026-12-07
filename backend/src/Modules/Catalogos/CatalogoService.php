@@ -8,7 +8,7 @@ use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Tarifas;
 use Jatsa\Shared\Validacion;
 
-/** Catálogos del GERENTE (diapositiva 29 del prototipo): sucursales, rutas con precios y vigencia, y vehículos. */
+/** Catálogos del GERENTE : sucursales, rutas con precios y vigencia, y vehículos. */
 final class CatalogoService
 {
     public const TIPOS_ENVIO = ['SOBRE', 'PAQUETE', 'CARGA'];
@@ -165,14 +165,8 @@ final class CatalogoService
         $this->exigirValidos($errores);
 
         $hoy = ($this->hoy)();
-        $nueva = $this->catalogo->nuevoPrecio($idRuta, $precio, $hoy, static function (array $actual) use ($hoy): void {
-            if ($actual['vigenteHasta'] !== null) {
-                throw new HttpException(409, 'tarifa_cerrada', 'Esa tarifa ya no está vigente. Cambia el precio de la fila vigente.');
-            }
-            if ($actual['vigenteDesde'] >= $hoy) {
-                throw new HttpException(409, 'tarifa_cambiada_hoy', 'Esa tarifa entró en vigor hoy; el nuevo precio puede registrarse a partir de mañana.');
-            }
-        });
+        // Las reglas (tarifa ya cerrada o vigente desde hoy) las aplica usp_Ruta_NuevoPrecio con la fila bloqueada.
+        $nueva = $this->catalogo->nuevoPrecio($idRuta, $precio, $hoy);
         if ($nueva === null) {
             throw self::rutaNoEncontrada();
         }

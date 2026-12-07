@@ -6,7 +6,7 @@ import { formatoTelefono } from '../../utils/formato.js'
 
 const VACIO = { codigoSucursal: '', nombre: '', departamento: '', provincia: '', distrito: '', direccion: '', telefonos: '' }
 
-// Pestaña «Sucursales» de Catálogos (diapositiva 29). Las sucursales no se borran: se desactivan (si no tienen personal activo,
+// Pestaña «Sucursales» de Catálogos. Las sucursales no se borran: se desactivan (si no tienen personal activo,
 export default function CatalogoSucursales() {
   const [estado, setEstado] = useState({ fase: 'cargando', sucursales: [], mensaje: '' })
   const [intento, setIntento] = useState(0)

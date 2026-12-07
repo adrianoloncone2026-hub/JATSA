@@ -1,4 +1,4 @@
-/* Paleta tomada del prototipo de navegación (diapositivas 2, 6 y 7). */
+/* Paleta de colores. */
 :root {
   --marino: #0a1172;
   --azul: #1f4e9a;
@@ -1252,7 +1252,7 @@ input[readonly] {
   }
 }
 
-/* ── Módulo 5: ventanilla y formalizar envío (diapositivas 18 y 19) ── */
+/* ── Módulo 5: ventanilla y formalizar envío ── */
 .ventanilla h2,
 .formalizar h2 {
   margin: 1.25rem 0 0.5rem;

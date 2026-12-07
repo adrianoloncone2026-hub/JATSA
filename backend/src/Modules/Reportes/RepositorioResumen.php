@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Jatsa\Modules\Reportes;
 
-/** Lectura agregada para el Resumen del GERENTE (diapositiva 26). Solo lee; no contiene reglas de negocio. */
+/** Lectura agregada para el Resumen del GERENTE. Solo lee; no contiene reglas de negocio. */
 interface RepositorioResumen
 {
     /**

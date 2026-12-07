@@ -1,6 +1,6 @@
 import { fechaHoraCorta } from '../utils/formato.js'
 
-// Etiqueta del envío para imprimir (diapositiva 19: «se imprime en la etiqueta»). Se imprime desde el navegador
+// Etiqueta del envío para imprimir. Se imprime desde el navegador
 export default function Etiqueta({ envio }) {
   const { reserva } = envio
   return (

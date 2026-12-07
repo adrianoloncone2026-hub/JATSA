@@ -11,7 +11,7 @@ const TIPOS = ['DNI', 'RUC', 'CE', 'PAS']
 
 const normalizar = (tipo, numero) => (tipo === 'CE' || tipo === 'PAS' ? sinSeparadores(numero).toUpperCase() : sinSeparadores(numero))
 
-// Diapositiva 22 del prototipo: viajes en camino a la agencia, envíos listos para entregar y la entrega contra el documento.
+// viajes en camino a la agencia, envíos listos para entregar y la entrega contra el documento.
 export default function LlegadasEntregas() {
   const { usuario } = useAuth()
   const [pendientes, setPendientes] = useState({ fase: 'cargando', datos: null, mensaje: '' })

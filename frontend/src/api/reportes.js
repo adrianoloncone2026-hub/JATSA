@@ -8,12 +8,12 @@ function consulta(filtros) {
   return texto ? `?${texto}` : ''
 }
 
-// GET /api/reportes/resumen?mes=AAAA-MM&sucursal=CÓDIGO — indicadores del mes (diapositiva 26).
+// GET /api/reportes/resumen?mes=AAAA-MM&sucursal=CÓDIGO — indicadores del mes.
 export function obtenerResumen(filtros = {}, signal) {
   return solicitar(`/reportes/resumen${consulta(filtros)}`, { signal })
 }
 
-// GET /api/reportes/viajes-flota?anio=&mes=&sucursal=&vehiculo=&transportista=&tipoEnvio= — diapositiva 28.
+// GET /api/reportes/viajes-flota?anio=&mes=&sucursal=&vehiculo=&transportista=&tipoEnvio=.
 export function obtenerViajesFlota(filtros = {}, signal) {
   return solicitar(`/reportes/viajes-flota${consulta(filtros)}`, { signal })
 }

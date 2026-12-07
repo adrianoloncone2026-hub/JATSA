@@ -9,7 +9,7 @@ import { fechaHoraBreve } from '../../utils/formato.js'
 
 const ciudad = (nombre) => nombre.replace(/^Agencia\s+/i, '').split(' ')[0]
 
-// Diapositiva 5 del prototipo: una ruta con sus precios, su horario habitual y sus salidas recientes.
+// una ruta con sus precios, su horario habitual y sus salidas recientes.
 export default function DetalleSalida() {
   const { id } = useParams()
   const [estado, setEstado] = useState({ fase: 'cargando', ruta: null, mensaje: '' })

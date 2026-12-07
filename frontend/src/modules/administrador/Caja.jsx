@@ -18,7 +18,7 @@ function enCentimos(texto) {
   return Number(enteros) * 100 + Number(decimales.padEnd(2, '0'))
 }
 
-// Diapositiva 20 del prototipo: registrar el pago de un envío y ver lo cobrado en esta caja.
+// registrar el pago de un envío y ver lo cobrado en esta caja.
 export default function Caja() {
   const { usuario } = useAuth()
   const [parametros] = useSearchParams()

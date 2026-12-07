@@ -19,7 +19,7 @@ interface RepositorioPagos
      * idSucursalDestino, importe y pagado (estos dos en céntimos, enteros).
      * @return int|null idPago, o null si el envío no existe.
      */
-    public function registrar(string $codigoSeguimiento, int $idSucursal, string $monto, string $metodoPago, string $pagadoPor, callable $decidir): ?int;
+    public function registrar(string $codigoSeguimiento, int $idSucursal, string $monto, string $metodoPago, string $pagadoPor): ?int;
 
     /** @return array<string, mixed>|null */
     public function buscarPago(int $idPago): ?array;
@@ -29,7 +29,7 @@ interface RepositorioPagos
      * @param callable(array<string, mixed>): void $decidir Recibe ['pago' => {idPago, idSucursal, estadoPago}, 'estadoEnvio' => string].
      * @return bool|null null si el pago no existe; false si el UPDATE no cambió ninguna fila (otra caja se adelantó).
      */
-    public function anular(int $idPago, int $idSucursal, callable $decidir): ?bool;
+    public function anular(int $idPago, int $idSucursal): ?bool;
 
     /** @return list<array<string, mixed>> */
     public function listarDeSucursal(int $idSucursal, int $limite): array;

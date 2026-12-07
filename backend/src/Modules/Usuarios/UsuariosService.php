@@ -7,7 +7,7 @@ use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Roles;
 use Jatsa\Shared\Validacion;
 
-/** Cuentas de usuario del GERENTE (diapositiva 30 del prototipo): lista, alta de personal, edición de puesto y desactivación. */
+/** Cuentas de usuario del GERENTE : lista, alta de personal, edición de puesto y desactivación. */
 final class UsuariosService
 {
     public const ROLES = [Roles::GERENTE, Roles::ADMINISTRADOR, Roles::TRANSPORTISTA, Roles::CLIENTE, Roles::EMPRESARIO];

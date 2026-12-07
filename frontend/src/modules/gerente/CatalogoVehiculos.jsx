@@ -6,7 +6,7 @@ import InsigniaEstado from '../../components/InsigniaEstado.jsx'
 const TIPOS = ['CAMION', 'FURGON', 'CAMIONETA', 'MOTO']
 const VACIO = { placa: '', tipoVehiculo: 'FURGON', capacidadKg: '' }
 
-// Pestaña «Vehículos» de Catálogos (diapositiva 29). La placa no cambia; un vehículo no se borra: se desactiva (si no tiene viajes
+// Pestaña «Vehículos» de Catálogos. La placa no cambia; un vehículo no se borra: se desactiva (si no tiene viajes
 export default function CatalogoVehiculos() {
   const [estado, setEstado] = useState({ fase: 'cargando', vehiculos: [], mensaje: '' })
   const [intento, setIntento] = useState(0)

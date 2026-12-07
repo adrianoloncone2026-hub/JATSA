@@ -4,7 +4,7 @@ import { listarMisPagos } from '../../api/pagos.js'
 import InsigniaEstado from '../../components/InsigniaEstado.jsx'
 import { fechaHoraBreve } from '../../utils/formato.js'
 
-// Diapositiva 16 del prototipo: los pagos que hizo el cliente o empresario y el total pagado.
+// los pagos que hizo el cliente o empresario y el total pagado.
 export default function MisPagos() {
   const [estado, setEstado] = useState({ fase: 'cargando', datos: null, mensaje: '' })
   const [intento, setIntento] = useState(0)

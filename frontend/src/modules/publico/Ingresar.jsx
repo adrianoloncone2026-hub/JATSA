@@ -9,7 +9,7 @@ function destinoTrasIngresar(rol, desde) {
   return typeof desde === 'string' && desde.startsWith(inicio) ? desde : inicio
 }
 
-// Diapositivas 8 y 9 del prototipo: ingreso y acceso con error.
+// ingreso y acceso con error.
 export default function Ingresar() {
   const { usuario, ingresar, cargando } = useAuth()
   const ubicacion = useLocation()

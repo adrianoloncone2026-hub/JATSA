@@ -9,7 +9,7 @@ use Jatsa\Modules\Reservas\VentanillaService;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Roles;
 
-/** Viajes del TRANSPORTISTA (diapositivas 24 y 25): lista de sus viajes, detalle con la carga, y registro de la salida y */
+/** Viajes del TRANSPORTISTA: lista de sus viajes, detalle con la carga, y registro de la salida y */
 final class ViajeService
 {
     public const ESTADOS = ['PROGRAMADO', 'EN_RUTA', 'TERMINADO'];

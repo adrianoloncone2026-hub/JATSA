@@ -27,7 +27,7 @@ function soles(monto) {
   return `S/ ${Number(monto).toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 }
 
-// Diapositiva 26: Resumen del GERENTE. Solo lectura: indicadores del mes y dónde están los envíos. Desde aquí se llega a Reportes
+// Resumen del GERENTE. Solo lectura: indicadores del mes y dónde están los envíos. Desde aquí se llega a Reportes
 export default function Resumen() {
   const [filtros, setFiltros] = useState({ mes: mesActual(), sucursal: '' })
   const [sucursales, setSucursales] = useState([])

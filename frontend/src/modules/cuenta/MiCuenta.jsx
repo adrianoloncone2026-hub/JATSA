@@ -10,7 +10,7 @@ import { errorCorreo, errorTelefono, errorTelefonoAuxiliar, sinSeparadores, solo
 
 const SIN_DATO = '—'
 
-// Diapositiva 17 del prototipo: datos de la cuenta, edición de teléfonos y correo, y cambio de contraseña.
+// datos de la cuenta, edición de teléfonos y correo, y cambio de contraseña.
 export default function MiCuenta() {
   const [estado, setEstado] = useState({ fase: 'cargando', cuenta: null, mensaje: '' })
   const [intento, setIntento] = useState(0)

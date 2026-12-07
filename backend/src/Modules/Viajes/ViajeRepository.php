@@ -15,8 +15,7 @@ final class ViajeRepository implements RepositorioViajes
                v.fechaHoraSalida, v.fechaHoraLlegada,
                so.codigoSucursal AS origenCodigo, so.nombre AS origenNombre, sd.codigoSucursal AS destinoCodigo, sd.nombre AS destinoNombre,
                ve.placa, ve.tipoVehiculo, ve.capacidadKg, pe.nombreCompleto AS transportista,
-               (SELECT COUNT(*) FROM Envio_Viaje AS ev WHERE ev.idViaje = v.idViaje) AS cantidadEnvios,
-               (SELECT COALESCE(SUM(b.pesoKg), 0) FROM Envio_Viaje AS ev INNER JOIN Bulto AS b ON b.idEnvio = ev.idEnvio WHERE ev.idViaje = v.idViaje) AS pesoKg,
+               vr.cantidadEnvios, vr.pesoKg,
                (SELECT MAX(r.tiempoHoras) FROM Ruta AS r
                  WHERE r.idSucursalOrigen = v.idSucursalOrigen AND r.idSucursalDestino = v.idSucursalDestino
                    AND r.vigenteDesde <= :hoy1 AND (r.vigenteHasta IS NULL OR r.vigenteHasta >= :hoy2)) AS horas';
@@ -26,7 +25,8 @@ final class ViajeRepository implements RepositorioViajes
         INNER JOIN Sucursal AS sd ON sd.idSucursal = v.idSucursalDestino
         INNER JOIN Vehiculo AS ve ON ve.idVehiculo = v.idVehiculo
         INNER JOIN Usuario AS u ON u.idUsuario = v.idUsuarioTransportista
-        INNER JOIN Persona AS pe ON pe.idPersona = u.idPersona';
+        INNER JOIN Persona AS pe ON pe.idPersona = u.idPersona
+        INNER JOIN vw_ViajeResumen AS vr ON vr.idViaje = v.idViaje';
 
     private const ORDEN = 'ORDER BY CASE WHEN v.fechaHoraSalida IS NOT NULL AND v.fechaHoraLlegada IS NULL THEN 0
                                          WHEN v.fechaHoraSalida IS NULL THEN 1 ELSE 2 END,

@@ -7,7 +7,7 @@ use Closure;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Tarifas;
 
-/** Cotizador público (diapositiva 7 del prototipo): dado origen, destino y peso, devuelve el tipo de */
+/** Cotizador público : dado origen, destino y peso, devuelve el tipo de */
 final class CotizadorService
 {
     private readonly RepositorioAgencias $agencias;

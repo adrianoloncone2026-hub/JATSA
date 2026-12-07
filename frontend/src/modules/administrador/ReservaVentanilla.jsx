@@ -31,7 +31,7 @@ const ORDEN_CAMPOS = [
   'contenido',
 ]
 
-// «Cliente sin reserva» (diapositiva 18): el cliente llega sin reserva y el personal la crea con canal VENTANILLA.
+// «Cliente sin reserva»: el cliente llega sin reserva y el personal la crea con canal VENTANILLA.
 export default function ReservaVentanilla() {
   const navegar = useNavigate()
   const { usuario } = useAuth()

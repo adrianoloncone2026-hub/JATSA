@@ -7,7 +7,7 @@ import { fechaCorta } from '../../utils/formato.js'
 const TIPOS = ['SOBRE', 'PAQUETE', 'CARGA']
 const NUEVA = { origen: '', destino: '', tipoEnvio: 'SOBRE', precioBase: '', precioPorKm: '', distanciaKm: '', tiempoHoras: '' }
 
-// Pestaña «Rutas y precios» de Catálogos (diapositiva 29). «Nuevo precio: se cierra la vigencia de la fila actual y se crea otra.
+// Pestaña «Rutas y precios» de Catálogos. «Nuevo precio: se cierra la vigencia de la fila actual y se crea otra.
 export default function CatalogoRutas() {
   const [estado, setEstado] = useState({ fase: 'cargando', rutas: [], mensaje: '' })
   const [sucursales, setSucursales] = useState([])

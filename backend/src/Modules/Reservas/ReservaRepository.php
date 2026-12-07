@@ -247,16 +247,19 @@ final class ReservaRepository implements RepositorioReservas
         return $sentencia->rowCount() > 0;
     }
 
+    /** Vence las pendientes con usp_Reserva_VencerPendientes (@horas con el plazo del backend, @referencia opcional, @vencidas OUTPUT). */
     public function vencerPendientes(?DateTimeImmutable $referencia = null): int
     {
         $sentencia = Database::conexion()->prepare(
-            "UPDATE Reserva SET estadoReserva = 'VENCIDA'
-             WHERE estadoReserva = 'PENDIENTE' AND fechaHoraReserva <= " . self::limite($referencia),
+            'EXEC dbo.usp_Reserva_VencerPendientes @horas = :horas, @referencia = :referencia, @vencidas = :vencidas',
         );
-        self::enlazarReferencia($sentencia, $referencia);
+        $sentencia->bindValue(':horas', self::HORAS_DE_VIGENCIA, PDO::PARAM_INT);
+        $sentencia->bindValue(':referencia', $referencia?->format('Y-m-d H:i:s'), $referencia === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+        $vencidas = 0;
+        $sentencia->bindParam(':vencidas', $vencidas, PDO::PARAM_INT | PDO::PARAM_INPUT_OUTPUT, 4);
         $sentencia->execute();
 
-        return $sentencia->rowCount();
+        return (int) $vencidas;
     }
 
     public function listarVencibles(?DateTimeImmutable $referencia = null): array

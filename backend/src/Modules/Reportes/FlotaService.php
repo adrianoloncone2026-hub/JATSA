@@ -7,7 +7,7 @@ use Closure;
 use DateTimeImmutable;
 use Jatsa\Shared\HttpException;
 
-/** «Viajes y flota» del GERENTE (diapositiva 28). Solo lectura. */
+/** «Viajes y flota» del GERENTE. Solo lectura. */
 final class FlotaService
 {
     private readonly RepositorioFlota $flota;

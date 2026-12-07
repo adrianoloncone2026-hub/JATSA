@@ -13,7 +13,7 @@ const MOTIVO_NO_FORMALIZABLE = {
   VENCIDA: 'Esta reserva venció: pasaron las 72 horas de vigencia.',
 }
 
-// Diapositiva 18 del prototipo: buscar una reserva por su código, ver las pendientes de la agencia y formalizar.
+// buscar una reserva por su código, ver las pendientes de la agencia y formalizar.
 export default function Ventanilla() {
   const { usuario } = useAuth()
   const [codigo, setCodigo] = useState('')

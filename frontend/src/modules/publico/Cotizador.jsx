@@ -7,7 +7,7 @@ import RangosPeso from '../../components/RangosPeso.jsx'
 
 const FORMATO_PESO = /^\d{1,6}([.,]\d{1,2})?$/
 
-// Diapositiva 7 del prototipo: origen, destino y peso → tipo, precio por bulto y tarifas de la ruta.
+// origen, destino y peso → tipo, precio por bulto y tarifas de la ruta.
 export default function Cotizador() {
   const [agencias, setAgencias] = useState({ fase: 'cargando', lista: [], mensaje: '' })
   const [intento, setIntento] = useState(0)

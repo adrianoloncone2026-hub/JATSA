@@ -10,7 +10,7 @@ import InsigniaEstado from '../../components/InsigniaEstado.jsx'
 import RutaMonedas from '../../components/RutaMonedas.jsx'
 import { saludoDe } from '../../utils/formato.js'
 
-// Diapositiva 11 del prototipo: envíos en curso, reservas pendientes, saldo por pagar, envíos por recoger y la reserva pendiente
+// envíos en curso, reservas pendientes, saldo por pagar, envíos por recoger y la reserva pendiente
 export default function MiPanel() {
   const { usuario } = useAuth()
   const [estado, setEstado] = useState({ fase: 'cargando', pendientes: [], mensaje: '' })

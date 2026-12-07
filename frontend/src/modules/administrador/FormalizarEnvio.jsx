@@ -10,7 +10,7 @@ import { fechaHoraCorta } from '../../utils/formato.js'
 
 const PESO_VALIDO = /^\d{1,6}([.,]\d{1,2})?$/
 
-// Diapositiva 19 del prototipo: tipo de entrega, bultos con su tipo (por peso) y costo (por ruta), importe y guardar.
+// tipo de entrega, bultos con su tipo (por peso) y costo (por ruta), importe y guardar.
 export default function FormalizarEnvio() {
   const { codigo } = useParams()
   const navegar = useNavigate()

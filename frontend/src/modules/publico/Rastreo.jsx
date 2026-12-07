@@ -10,7 +10,7 @@ import { fechaHoraBreve, horaCorta } from '../../utils/formato.js'
 const FORMATO_CODIGO = /^EN[A-Z0-9]{10}$/
 const ETIQUETA_ETAPA = { REGISTRADO: 'REGISTRADO', EN_TRANSITO: 'EN TRÁNSITO', EN_DESTINO: 'EN DESTINO', ENTREGADO: 'ENTREGADO' }
 
-// Diapositiva 3 del prototipo: rastreo público por código de seguimiento, con estado, recorrido y llegada estimada.
+// rastreo público por código de seguimiento, con estado, recorrido y llegada estimada.
 export default function Rastreo() {
   const [parametros, setParametros] = useSearchParams()
   const codigoDeLaDireccion = (parametros.get('codigo') ?? '').trim().toUpperCase()

@@ -4,8 +4,7 @@ export default function PantallaPendiente({ titulo, modulo, seccion }) {
     <section className="pendiente">
       <h1>{titulo}</h1>
       <p>
-        Pantalla pendiente de {seccion}. Se implementa en el <strong>módulo {modulo}</strong> de
-        <code> docs/orden-implementacion.md</code>.
+        Pantalla pendiente de {seccion}. Se implementa en el <strong>módulo {modulo}</strong>.
       </p>
     </section>
   )

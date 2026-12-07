@@ -4,7 +4,10 @@ declare(strict_types=1);
 namespace Jatsa\Modules\Pagos;
 
 use Jatsa\Core\Database;
+use Jatsa\Shared\HttpException;
+use Jatsa\Shared\Tarifas;
 use PDO;
+use PDOException;
 use Throwable;
 
 /** Lee y escribe Pago con los nombres del script SQL definitivo. Siempre con parámetros. */
@@ -70,66 +73,33 @@ final class PagoRepository implements RepositorioPagos
         ];
     }
 
-    public function registrar(string $codigoSeguimiento, int $idSucursal, string $monto, string $metodoPago, string $pagadoPor, callable $decidir): ?int
+    /**
+     * Registra un pago con usp_Pago_Registrar. El PROCEDIMIENTO es dueño de la transacción (BEGIN/COMMIT/ROLLBACK): aquí no hay
+     * transacción abierta. Devuelve el idPago, o null si el envío no existe o no es de la sucursal.
+     */
+    public function registrar(string $codigoSeguimiento, int $idSucursal, string $monto, string $metodoPago, string $pagadoPor): ?int
     {
-        $pdo = Database::conexion();
-        $pdo->beginTransaction();
-
+        $sentencia = Database::conexion()->prepare(
+            'EXEC dbo.usp_Pago_Registrar @codigoSeguimiento = :codigo, @idSucursal = :sucursal, @monto = :monto,
+                    @metodoPago = :metodo, @pagadoPor = :pagadoPor, @idPago = :idPago',
+        );
+        $sentencia->bindValue(':codigo', $codigoSeguimiento, PDO::PARAM_STR);
+        $sentencia->bindValue(':sucursal', $idSucursal, PDO::PARAM_INT);
+        $sentencia->bindValue(':monto', $monto, PDO::PARAM_STR);
+        $sentencia->bindValue(':metodo', $metodoPago, PDO::PARAM_STR);
+        $sentencia->bindValue(':pagadoPor', $pagadoPor, PDO::PARAM_STR);
+        $idPago = 0;
+        $sentencia->bindParam(':idPago', $idPago, PDO::PARAM_INT | PDO::PARAM_INPUT_OUTPUT, 4);
         try {
-            // 1) Bloquear el envío. Mientras dure la transacción, otro cobro del MISMO envío espera aquí.
-            $bloqueo = $pdo->prepare(
-                'SELECT e.idEnvio, e.estadoEnvio, r.idSucursalOrigen, r.idSucursalDestino
-                 FROM Envio AS e WITH (UPDLOCK, HOLDLOCK)
-                 INNER JOIN Reserva AS r ON r.idReserva = e.idReserva
-                 WHERE e.codigoSeguimiento = :codigo',
-            );
-            $bloqueo->bindValue(':codigo', $codigoSeguimiento, PDO::PARAM_STR);
-            $bloqueo->execute();
-            $envio = $bloqueo->fetch(PDO::FETCH_ASSOC);
-            $bloqueo->closeCursor();
-            if ($envio === false) {
-                $pdo->rollBack();
-
+            $sentencia->execute();
+        } catch (PDOException $excepcion) {
+            if ((int) ($excepcion->errorInfo[1] ?? 0) === 50101) {
                 return null;
             }
-            $idEnvio = (int) $envio['idEnvio'];
-
-            // 2) Importe y lo ya pagado, leídos con el envío bloqueado.
-            $importe = $this->sumaDelEnvio($pdo, 'SELECT COALESCE(SUM(costo), 0) FROM Bulto WHERE idEnvio = :envio', $idEnvio);
-            $pagado = $this->sumaDelEnvio($pdo, "SELECT COALESCE(SUM(monto), 0) FROM Pago WHERE idEnvio = :envio AND estadoPago = 'REGISTRADO'", $idEnvio);
-
-            $decidir([
-                'idEnvio' => $idEnvio,
-                'estado' => (string) $envio['estadoEnvio'],
-                'idSucursalOrigen' => (int) $envio['idSucursalOrigen'],
-                'idSucursalDestino' => (int) $envio['idSucursalDestino'],
-                'importe' => $importe,
-                'pagado' => $pagado,
-            ]);
-
-            $alta = $pdo->prepare(
-                'INSERT INTO Pago (idEnvio, idSucursal, monto, metodoPago, pagadoPor)
-                 OUTPUT INSERTED.idPago
-                 VALUES (:envio, :sucursal, :monto, :metodo, :pagadoPor)',
-            );
-            $alta->bindValue(':envio', $idEnvio, PDO::PARAM_INT);
-            $alta->bindValue(':sucursal', $idSucursal, PDO::PARAM_INT);
-            $alta->bindValue(':monto', $monto, PDO::PARAM_STR);
-            $alta->bindValue(':metodo', $metodoPago, PDO::PARAM_STR);
-            $alta->bindValue(':pagadoPor', $pagadoPor, PDO::PARAM_STR);
-            $alta->execute();
-            $idPago = (int) $alta->fetchColumn();
-            $alta->closeCursor();
-
-            $pdo->commit();
-
-            return $idPago;
-        } catch (Throwable $excepcion) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-            throw $excepcion;
+            throw self::traducir($excepcion);
         }
+
+        return (int) $idPago;
     }
 
     public function buscarPago(int $idPago): ?array
@@ -143,67 +113,23 @@ final class PagoRepository implements RepositorioPagos
         return $fila === false ? null : self::aPago($fila);
     }
 
-    public function anular(int $idPago, int $idSucursal, callable $decidir): ?bool
+    /** Anula un pago con usp_Pago_Anular (dueño de la transacción: el procedimiento). null = no existe o es de otra sucursal; false = ya estaba anulado. */
+    public function anular(int $idPago, int $idSucursal): ?bool
     {
-        $pdo = Database::conexion();
-        $pdo->beginTransaction();
-
+        $sentencia = Database::conexion()->prepare('EXEC dbo.usp_Pago_Anular @idPago = :id, @idSucursal = :sucursal');
+        $sentencia->bindValue(':id', $idPago, PDO::PARAM_INT);
+        $sentencia->bindValue(':sucursal', $idSucursal, PDO::PARAM_INT);
         try {
-            // 1) El envío del pago (Pago.idEnvio no cambia nunca, así que leerlo sin bloquear es seguro).
-            $busca = $pdo->prepare('SELECT idEnvio FROM Pago WHERE idPago = :id');
-            $busca->bindValue(':id', $idPago, PDO::PARAM_INT);
-            $busca->execute();
-            $idEnvio = $busca->fetchColumn();
-            $busca->closeCursor();
-            if ($idEnvio === false) {
-                $pdo->rollBack();
-
-                return null;
-            }
-
-            // 2) Bloquear PRIMERO el envío (el mismo bloqueo que toman registrar y la entrega): anular, cobrar y entregar quedan serializados.
-            $bloqueo = $pdo->prepare('SELECT estadoEnvio FROM Envio WITH (UPDLOCK, HOLDLOCK) WHERE idEnvio = :envio');
-            $bloqueo->bindValue(':envio', (int) $idEnvio, PDO::PARAM_INT);
-            $bloqueo->execute();
-            $estadoEnvio = (string) $bloqueo->fetchColumn();
-            $bloqueo->closeCursor();
-
-            // 3) Con el envío bloqueado, volver a leer el pago y dejar que el servicio decida (sucursal, estado del pago y del envío).
-            $pago = $pdo->prepare('SELECT idSucursal, estadoPago FROM Pago WHERE idPago = :id');
-            $pago->bindValue(':id', $idPago, PDO::PARAM_INT);
-            $pago->execute();
-            $fila = $pago->fetch(PDO::FETCH_ASSOC);
-            $pago->closeCursor();
-            if ($fila === false) {
-                $pdo->rollBack();
-
-                return null;
-            }
-            $decidir(['pago' => ['idPago' => $idPago, 'idSucursal' => (int) $fila['idSucursal'], 'estadoPago' => (string) $fila['estadoPago']], 'estadoEnvio' => $estadoEnvio]);
-
-            // 4) Anulación condicional: nunca se borra, solo cambia el estado de un pago REGISTRADO de esta sucursal.
-            $anula = $pdo->prepare(
-                "UPDATE Pago SET estadoPago = 'ANULADO'
-                 WHERE idPago = :id AND idSucursal = :sucursal AND estadoPago = 'REGISTRADO'",
-            );
-            $anula->bindValue(':id', $idPago, PDO::PARAM_INT);
-            $anula->bindValue(':sucursal', $idSucursal, PDO::PARAM_INT);
-            $anula->execute();
-            if ($anula->rowCount() !== 1) {
-                $pdo->rollBack();
-
-                return false;
-            }
-
-            $pdo->commit();
-
-            return true;
-        } catch (Throwable $excepcion) {
-            if ($pdo->inTransaction()) {
-                $pdo->rollBack();
-            }
-            throw $excepcion;
+            $sentencia->execute();
+        } catch (PDOException $excepcion) {
+            return match ((int) ($excepcion->errorInfo[1] ?? 0)) {
+                50201 => null,
+                50202 => false,
+                default => throw self::traducir($excepcion),
+            };
         }
+
+        return true;
     }
 
     public function listarDeSucursal(int $idSucursal, int $limite): array
@@ -219,19 +145,21 @@ final class PagoRepository implements RepositorioPagos
         return array_map([self::class, 'aPago'], $sentencia->fetchAll(PDO::FETCH_ASSOC));
     }
 
+    /** Total por método y total general en una sola consulta (GROUP BY ROLLUP). El total general llega con la clave «total». */
     public function totalesDeSucursal(int $idSucursal): array
     {
         $sentencia = Database::conexion()->prepare(
-            "SELECT metodoPago, SUM(monto) AS total FROM Pago
+            "SELECT metodoPago, SUM(monto) AS total, GROUPING(metodoPago) AS esTotal FROM Pago
              WHERE idSucursal = :sucursal AND estadoPago = 'REGISTRADO'
-             GROUP BY metodoPago",
+             GROUP BY ROLLUP (metodoPago)",
         );
         $sentencia->bindValue(':sucursal', $idSucursal, PDO::PARAM_INT);
         $sentencia->execute();
 
-        $totales = [];
+        $totales = ['total' => 0];
         foreach ($sentencia->fetchAll(PDO::FETCH_ASSOC) as $fila) {
-            $totales[(string) $fila['metodoPago']] = self::aCentimos((string) $fila['total']);
+            $clave = (int) $fila['esTotal'] === 1 ? 'total' : (string) $fila['metodoPago'];
+            $totales[$clave] = self::aCentimos((string) $fila['total']);
         }
 
         return $totales;
@@ -269,16 +197,27 @@ final class PagoRepository implements RepositorioPagos
         return self::aCentimos((string) $total);
     }
 
-    private function sumaDelEnvio(PDO $pdo, string $sql, int $idEnvio): int
+    /** Errores de negocio de los procedimientos de pagos (THROW 50xxx) al contrato JSON de siempre. Otros errores pasan tal cual. */
+    public static function traducir(PDOException $excepcion): Throwable
     {
-        $sentencia = $pdo->prepare($sql);
-        $sentencia->bindValue(':envio', $idEnvio, PDO::PARAM_INT);
-        $sentencia->execute();
-        $suma = $sentencia->fetchColumn();
-        $sentencia->closeCursor();
+        $mensaje = (string) ($excepcion->errorInfo[2] ?? '');
 
-        return self::aCentimos((string) $suma);
+        return match ((int) ($excepcion->errorInfo[1] ?? 0)) {
+            50102 => new HttpException(409, 'envio_anulado', 'El envío está anulado: no admite pagos.'),
+            50103 => new HttpException(409, 'envio_entregado', 'El envío ya fue entregado: no admite más pagos.'),
+            50104 => new HttpException(409, 'envio_devuelto', 'El envío fue devuelto: no admite pagos.'),
+            50105 => new HttpException(409, 'envio_pagado', 'El envío ya está pagado por completo.'),
+            50106 => new HttpException(422, 'datos_invalidos', 'Revisa los datos del pago.', [], [
+                'monto' => sprintf('El monto supera el saldo del envío (S/ %s).', Tarifas::formatoSoles(
+                    preg_match('/saldo=(\d+(?:\.\d+)?)/', $mensaje, $m) === 1 ? self::aCentimos($m[1]) : 0,
+                )),
+            ]),
+            50203 => new HttpException(409, 'envio_entregado', 'El envío ya fue entregado: sus pagos ya no se anulan. Los reembolsos no se gestionan en este sistema.'),
+            50204 => new HttpException(409, 'envio_devuelto', 'El envío fue devuelto: sus pagos ya no se anulan. Los reembolsos no se gestionan en este sistema.'),
+            default => $excepcion,
+        };
     }
+
 
     /** @param array<string, mixed> $fila */
     private static function aPago(array $fila): array

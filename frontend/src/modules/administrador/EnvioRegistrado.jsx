@@ -4,7 +4,7 @@ import { obtenerEnvio } from '../../api/ventanilla.js'
 import Etiqueta from '../../components/Etiqueta.jsx'
 import { fechaHoraCorta } from '../../utils/formato.js'
 
-// Confirmación tras formalizar (diapositiva 19): código de seguimiento, resumen de bultos y etiqueta para imprimir.
+// Confirmación tras formalizar: código de seguimiento, resumen de bultos y etiqueta para imprimir.
 export default function EnvioRegistrado() {
   const { codigo } = useParams()
   const ubicacion = useLocation()

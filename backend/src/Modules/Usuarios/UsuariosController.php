@@ -8,7 +8,7 @@ use Jatsa\Core\Response;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Sesion;
 
-/** Cuentas de usuario del GERENTE (diapositiva 30). Solo HTTP: las reglas están en UsuariosService. El rol lo exige el middleware de rutas.php. */
+/** Cuentas de usuario del GERENTE. Solo HTTP: las reglas están en UsuariosService. El rol lo exige el middleware de rutas.php. */
 final class UsuariosController
 {
     private readonly UsuariosService $usuarios;

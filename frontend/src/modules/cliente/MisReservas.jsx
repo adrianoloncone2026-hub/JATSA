@@ -13,7 +13,7 @@ const FILTROS = [
   { valor: 'VENCIDA', texto: 'Vencidas', vacio: 'No tienes reservas vencidas.' },
 ]
 
-// Diapositiva 15 del prototipo: reservas del cliente con filtro por estado y cancelación de las pendientes.
+// reservas del cliente con filtro por estado y cancelación de las pendientes.
 export default function MisReservas() {
   const [filtro, setFiltro] = useState('')
   const [estado, setEstado] = useState({ fase: 'cargando', reservas: [], mensaje: '' })

@@ -10,7 +10,7 @@ use Jatsa\Modules\Reservas\VentanillaService;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Tarifas;
 
-/** Formalización de envíos en ventanilla (diapositiva 19 y proceso P2): pesa cada bulto, define su tipo por el peso, */
+/** Formalización de envíos en ventanilla: pesa cada bulto, define su tipo por el peso, */
 final class EnvioService
 {
     public const TIPOS_ENTREGA = ['AGENCIA', 'DOMICILIO'];

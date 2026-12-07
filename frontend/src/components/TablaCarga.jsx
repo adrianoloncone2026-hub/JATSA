@@ -1,6 +1,6 @@
 import { fechaHoraBreve } from '../utils/formato.js'
 
-// Carga de un viaje: envío, bultos, peso, destino final y cuándo se cargó (diapositiva 25). Con `renderAccion` añade una columna
+// Carga de un viaje: envío, bultos, peso, destino final y cuándo se cargó. Con `renderAccion` añade una columna
 export default function TablaCarga({ carga, renderAccion }) {
   return (
     <div className="tabla-envoltorio">

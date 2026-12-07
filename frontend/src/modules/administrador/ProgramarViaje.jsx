@@ -3,7 +3,7 @@ import { obtenerOpciones, programarViaje } from '../../api/despacho.js'
 import CampoTexto from '../../components/CampoTexto.jsx'
 import { kilosSinCeros } from '../../utils/formato.js'
 
-// «Programar viaje» (diapositiva 21): elige vehículo, transportista y destino; el origen es siempre la agencia de la sesión.
+// «Programar viaje»: elige vehículo, transportista y destino; el origen es siempre la agencia de la sesión.
 export default function ProgramarViaje({ alProgramar, alCancelar }) {
   const [opciones, setOpciones] = useState({ fase: 'cargando', datos: null, mensaje: '' })
   const [intento, setIntento] = useState(0)

@@ -8,7 +8,7 @@ use Jatsa\Core\Response;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Sesion;
 
-/** Resumen y «Viajes y flota» del GERENTE (diapositivas 26 y 28). Solo HTTP; el rol lo exige el middleware de rutas.php. */
+/** Resumen y «Viajes y flota» del GERENTE. Solo HTTP; el rol lo exige el middleware de rutas.php. */
 final class ReportesController
 {
     private readonly ResumenService $resumen;

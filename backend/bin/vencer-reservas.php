@@ -11,7 +11,7 @@ declare(strict_types=1);
  *                                                             (para comprobaciones; combinable con --ejecutar).
  *
  * Por seguridad NO escribe nada salvo que se indique --ejecutar. No lo programa ni lo activa ninguna parte del
- * sistema: quien administre el servidor debe programarlo (ver docs/api/reservas.md). Solo funciona por línea de comandos.
+ * sistema: quien administre el servidor debe programarlo. Solo funciona por línea de comandos.
  *
  * Códigos de salida: 0 correcto · 1 error · 2 argumentos no válidos.
  */

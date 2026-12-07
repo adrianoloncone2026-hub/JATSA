@@ -5,23 +5,16 @@ namespace Jatsa\Modules\Reportes;
 
 use Jatsa\Core\Database;
 use PDO;
+use PDOStatement;
 
-/** Consultas agregadas de Viaje, Envio_Viaje, Bulto, Ruta y Vehiculo para «Viajes y flota». Parametrizadas y de solo lectura. */
+/** «Viajes y flota»: procedimientos de solo lectura con filtros opcionales (usp_Viajes_Abiertos, usp_Flota_*) sobre vw_ViajeResumen y fn_ViajesFiltrados. */
 final class FlotaRepository implements RepositorioFlota
 {
-    private const PESO_VIAJE = '(SELECT COALESCE(SUM(b.pesoKg), 0) FROM Envio_Viaje AS ev INNER JOIN Bulto AS b ON b.idEnvio = ev.idEnvio WHERE ev.idViaje = v.idViaje)';
-    private const TERMINADO = 'v.fechaHoraLlegada IS NOT NULL AND v.fechaHoraSalida >= :desde AND v.fechaHoraSalida < :hasta';
+    private const FILTROS = '@codigoSucursal = :suc, @placa = :placa, @nombreTransportista = :transportista, @tipoEnvio = :tipo';
 
     public function viajesAbiertos(array $filtros): array
     {
-        $valores = [];
-        $donde = $this->condiciones($filtros, $valores);
-        $sentencia = Database::conexion()->prepare(
-            "SELECT COALESCE(SUM(CASE WHEN v.fechaHoraSalida IS NOT NULL THEN 1 ELSE 0 END), 0) AS enRuta,
-                    COALESCE(SUM(CASE WHEN v.fechaHoraSalida IS NULL THEN 1 ELSE 0 END), 0) AS programados
-             FROM Viaje AS v WHERE v.fechaHoraLlegada IS NULL{$donde}",
-        );
-        $sentencia->execute($valores);
+        $sentencia = $this->ejecutar('EXEC dbo.usp_Viajes_Abiertos ' . self::FILTROS, $filtros);
         $fila = $sentencia->fetch(PDO::FETCH_ASSOC) ?: ['enRuta' => 0, 'programados' => 0];
 
         return ['enRuta' => (int) $fila['enRuta'], 'programados' => (int) $fila['programados']];
@@ -29,16 +22,7 @@ final class FlotaRepository implements RepositorioFlota
 
     public function terminados(array $filtros, string $desde, string $hasta): array
     {
-        $valores = [':desde' => $desde, ':hasta' => $hasta];
-        $donde = $this->condiciones($filtros, $valores);
-        $sentencia = Database::conexion()->prepare(
-            'SELECT COUNT(*) AS viajes, COALESCE(SUM(t.pesoKg), 0) AS pesoKg,
-                    AVG(CASE WHEN t.capacidadKg > 0 THEN CAST(t.pesoKg AS FLOAT) / CAST(t.capacidadKg AS FLOAT) END) AS usoMedio
-             FROM (SELECT ve.capacidadKg, ' . self::PESO_VIAJE . ' AS pesoKg
-                   FROM Viaje AS v INNER JOIN Vehiculo AS ve ON ve.idVehiculo = v.idVehiculo
-                   WHERE ' . self::TERMINADO . $donde . ') AS t',
-        );
-        $sentencia->execute($valores);
+        $sentencia = $this->ejecutar('EXEC dbo.usp_Flota_ViajesTerminados @desde = :desde, @hasta = :hasta, ' . self::FILTROS, $filtros, [':desde' => $desde, ':hasta' => $hasta]);
         $fila = $sentencia->fetch(PDO::FETCH_ASSOC) ?: ['viajes' => 0, 'pesoKg' => 0, 'usoMedio' => null];
 
         return [
@@ -50,15 +34,7 @@ final class FlotaRepository implements RepositorioFlota
 
     public function transbordos(array $filtros, string $desde, string $hasta): array
     {
-        $valores = [':desde' => $desde, ':hasta' => $hasta];
-        $donde = $this->condiciones($filtros, $valores);
-        $sentencia = Database::conexion()->prepare(
-            'SELECT COUNT(*) AS envios, COALESCE(SUM(CASE WHEN c.viajes > 1 THEN 1 ELSE 0 END), 0) AS conTransbordo
-             FROM (SELECT x.idEnvio, (SELECT COUNT(*) FROM Envio_Viaje AS y WHERE y.idEnvio = x.idEnvio) AS viajes
-                   FROM Envio_Viaje AS x INNER JOIN Viaje AS v ON v.idViaje = x.idViaje
-                   WHERE ' . self::TERMINADO . $donde . ' GROUP BY x.idEnvio) AS c',
-        );
-        $sentencia->execute($valores);
+        $sentencia = $this->ejecutar('EXEC dbo.usp_Flota_Transbordos @desde = :desde, @hasta = :hasta, ' . self::FILTROS, $filtros, [':desde' => $desde, ':hasta' => $hasta]);
         $fila = $sentencia->fetch(PDO::FETCH_ASSOC) ?: ['envios' => 0, 'conTransbordo' => 0];
 
         return ['envios' => (int) $fila['envios'], 'conTransbordo' => (int) $fila['conTransbordo']];
@@ -66,25 +42,7 @@ final class FlotaRepository implements RepositorioFlota
 
     public function viajesEnRuta(array $filtros, string $hoy): array
     {
-        $valores = [':hoy1' => $hoy, ':hoy2' => $hoy];
-        $donde = $this->condiciones($filtros, $valores);
-        $sentencia = Database::conexion()->prepare(
-            "SELECT v.codigoViaje, so.codigoSucursal AS origenCodigo, so.nombre AS origenNombre,
-                    sd.codigoSucursal AS destinoCodigo, sd.nombre AS destinoNombre, ve.placa, pe.nombreCompleto AS transportista,
-                    CONVERT(VARCHAR(19), v.fechaHoraSalida, 120) AS salida,
-                    (SELECT MAX(r.tiempoHoras) FROM Ruta AS r
-                      WHERE r.idSucursalOrigen = v.idSucursalOrigen AND r.idSucursalDestino = v.idSucursalDestino
-                        AND r.vigenteDesde <= :hoy1 AND (r.vigenteHasta IS NULL OR r.vigenteHasta >= :hoy2)) AS horas
-             FROM Viaje AS v
-             INNER JOIN Sucursal AS so ON so.idSucursal = v.idSucursalOrigen
-             INNER JOIN Sucursal AS sd ON sd.idSucursal = v.idSucursalDestino
-             INNER JOIN Vehiculo AS ve ON ve.idVehiculo = v.idVehiculo
-             INNER JOIN Usuario AS u ON u.idUsuario = v.idUsuarioTransportista
-             INNER JOIN Persona AS pe ON pe.idPersona = u.idPersona
-             WHERE v.fechaHoraSalida IS NOT NULL AND v.fechaHoraLlegada IS NULL{$donde}
-             ORDER BY v.fechaHoraSalida, v.idViaje",
-        );
-        $sentencia->execute($valores);
+        $sentencia = $this->ejecutar('EXEC dbo.usp_Flota_ViajesEnRuta @hoy = :hoy, ' . self::FILTROS, $filtros, [':hoy' => $hoy]);
 
         return array_map(static fn (array $f): array => [
             'codigo' => trim((string) $f['codigoViaje']),
@@ -99,20 +57,7 @@ final class FlotaRepository implements RepositorioFlota
 
     public function transportistas(array $filtros, string $desde, string $hasta): array
     {
-        $valores = [':desde' => $desde, ':hasta' => $hasta];
-        $donde = $this->condiciones($filtros, $valores);
-        $sentencia = Database::conexion()->prepare(
-            'SELECT t.transportista, t.sucursalCodigo, COUNT(*) AS viajes, COALESCE(SUM(t.pesoKg), 0) AS pesoKg
-             FROM (SELECT v.idUsuarioTransportista, pe.nombreCompleto AS transportista, su.codigoSucursal AS sucursalCodigo, ' . self::PESO_VIAJE . ' AS pesoKg
-                   FROM Viaje AS v
-                   INNER JOIN Usuario AS u ON u.idUsuario = v.idUsuarioTransportista
-                   INNER JOIN Persona AS pe ON pe.idPersona = u.idPersona
-                   LEFT JOIN Sucursal AS su ON su.idSucursal = u.idSucursal
-                   WHERE ' . self::TERMINADO . $donde . ') AS t
-             GROUP BY t.idUsuarioTransportista, t.transportista, t.sucursalCodigo
-             ORDER BY COUNT(*) DESC, t.transportista',
-        );
-        $sentencia->execute($valores);
+        $sentencia = $this->ejecutar('EXEC dbo.usp_Flota_Transportistas @desde = :desde, @hasta = :hasta, ' . self::FILTROS, $filtros, [':desde' => $desde, ':hasta' => $hasta]);
 
         return array_map(static fn (array $f): array => [
             'transportista' => (string) $f['transportista'],
@@ -123,31 +68,23 @@ final class FlotaRepository implements RepositorioFlota
     }
 
     /**
-     * Condiciones de los filtros sobre Viaje (alias v). Cada una es un EXISTS: nunca multiplica filas, así que un viaje cuenta una vez.
+     * Prepara y ejecuta un procedimiento con los 4 filtros opcionales (NULL = sin filtro). Los filtros se enlazan como parámetros:
+     * ya no se arma SQL con texto en PHP.
      * @param array<string, ?string> $filtros
-     * @param array<string, string> $valores
+     * @param array<string, string> $otros
      */
-    private function condiciones(array $filtros, array &$valores): string
+    private function ejecutar(string $sql, array $filtros, array $otros = []): PDOStatement
     {
-        $donde = '';
-        if (($filtros['sucursal'] ?? null) !== null) {
-            $donde .= ' AND EXISTS (SELECT 1 FROM Sucursal AS s WHERE s.codigoSucursal = :suc AND s.idSucursal IN (v.idSucursalOrigen, v.idSucursalDestino))';
-            $valores[':suc'] = $filtros['sucursal'];
+        $sentencia = Database::conexion()->prepare($sql);
+        foreach ($otros as $nombre => $valor) {
+            $sentencia->bindValue($nombre, $valor, PDO::PARAM_STR);
         }
-        if (($filtros['placa'] ?? null) !== null) {
-            $donde .= ' AND EXISTS (SELECT 1 FROM Vehiculo AS fv WHERE fv.idVehiculo = v.idVehiculo AND fv.placa = :placa)';
-            $valores[':placa'] = $filtros['placa'];
+        foreach ([':suc' => 'sucursal', ':placa' => 'placa', ':transportista' => 'transportista', ':tipo' => 'tipoEnvio'] as $nombre => $clave) {
+            $valor = $filtros[$clave] ?? null;
+            $sentencia->bindValue($nombre, $valor, $valor === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
         }
-        if (($filtros['transportista'] ?? null) !== null) {
-            $donde .= ' AND EXISTS (SELECT 1 FROM Usuario AS ft WHERE ft.idUsuario = v.idUsuarioTransportista AND ft.nombreUsuario = :transportista)';
-            $valores[':transportista'] = $filtros['transportista'];
-        }
-        if (($filtros['tipoEnvio'] ?? null) !== null) {
-            $donde .= ' AND EXISTS (SELECT 1 FROM Envio_Viaje AS fe INNER JOIN Bulto AS fb ON fb.idEnvio = fe.idEnvio
-                INNER JOIN Ruta AS fr ON fr.idRuta = fb.idRuta WHERE fe.idViaje = v.idViaje AND fr.tipoEnvio = :tipo)';
-            $valores[':tipo'] = $filtros['tipoEnvio'];
-        }
+        $sentencia->execute();
 
-        return $donde;
+        return $sentencia;
     }
 }

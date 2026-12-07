@@ -14,7 +14,7 @@ const FILTROS_INICIALES = { q: '', rol: '', estado: '', desde: '', hasta: '' }
 
 const etiqueta = (estado) => estado.replace('_', ' ')
 
-// Diapositiva 14 del prototipo: los envíos que la persona envió o recibió, con filtros y el detalle de cada uno.
+// los envíos que la persona envió o recibió, con filtros y el detalle de cada uno.
 export default function Historial() {
   const [parametros, setParametros] = useSearchParams()
   const abierto = (parametros.get('envio') ?? '').toUpperCase()

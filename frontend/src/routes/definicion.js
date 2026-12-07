@@ -1,6 +1,6 @@
 import { ROLES } from '../auth/roles.js'
 
-// Mapa de navegación del prototipo (diapositiva 1). Cada pantalla indica el módulo de
+// Mapa de navegación. Cada pantalla indica el módulo de
 export const SECCIONES = [
   {
     id: 'publico',

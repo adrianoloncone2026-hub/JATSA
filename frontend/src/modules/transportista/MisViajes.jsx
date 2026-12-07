@@ -20,7 +20,7 @@ function momento(viaje) {
   return 'Sin salida aún'
 }
 
-// Diapositiva 24 del prototipo: los viajes del transportista, con filtro por estado.
+// los viajes del transportista, con filtro por estado.
 export default function MisViajes() {
   const [filtro, setFiltro] = useState('')
   const [estado, setEstado] = useState({ fase: 'cargando', datos: null, mensaje: '' })

@@ -8,7 +8,7 @@ import Moneda from '../../components/Moneda.jsx'
 import { direccionCompleta, formatoTelefono } from '../../utils/formato.js'
 import { fotosDeRegion } from '../../utils/regiones.js'
 
-// Diapositiva 6 del prototipo: agencias activas, filtro por departamento y ficha de la agencia elegida.
+// agencias activas, filtro por departamento y ficha de la agencia elegida.
 export default function Agencias() {
   const [estado, setEstado] = useState({ fase: 'cargando', agencias: [], mensaje: '' })
   const [intento, setIntento] = useState(0)

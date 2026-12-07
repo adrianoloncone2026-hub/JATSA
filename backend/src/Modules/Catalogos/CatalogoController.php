@@ -6,7 +6,7 @@ namespace Jatsa\Modules\Catalogos;
 use Jatsa\Core\Request;
 use Jatsa\Core\Response;
 
-/** Catálogos del GERENTE (diapositiva 29). Solo HTTP: las reglas están en CatalogoService. El rol lo exige el middleware de rutas.php. */
+/** Catálogos del GERENTE. Solo HTTP: las reglas están en CatalogoService. El rol lo exige el middleware de rutas.php. */
 final class CatalogoController
 {
     private readonly CatalogoService $catalogo;

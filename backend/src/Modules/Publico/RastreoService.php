@@ -8,7 +8,7 @@ use DateTimeImmutable;
 use Jatsa\Shared\HttpException;
 use Jatsa\Shared\Tarifas;
 
-/** Rastreo público (diapositiva 3): estado, recorrido y llegada estimada de un envío a partir de su código de seguimiento. */
+/** Rastreo público: estado, recorrido y llegada estimada de un envío a partir de su código de seguimiento. */
 final class RastreoService
 {
     public const ETAPAS = ['REGISTRADO', 'EN_TRANSITO', 'EN_DESTINO', 'ENTREGADO'];

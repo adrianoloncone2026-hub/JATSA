@@ -8,7 +8,7 @@ import TablaCarga from '../../components/TablaCarga.jsx'
 import { kilosSinCeros } from '../../utils/formato.js'
 import ProgramarViaje from './ProgramarViaje.jsx'
 
-// Diapositiva 21 del prototipo: viajes que salen de la agencia, programar uno y cargar los envíos que esperan aquí.
+// viajes que salen de la agencia, programar uno y cargar los envíos que esperan aquí.
 export default function Despacho() {
   const { usuario } = useAuth()
   const [salidas, setSalidas] = useState({ fase: 'cargando', datos: null, mensaje: '' })

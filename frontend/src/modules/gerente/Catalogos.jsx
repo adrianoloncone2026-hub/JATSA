@@ -9,7 +9,7 @@ const PESTANAS = [
   { id: 'vehiculos', titulo: 'Vehículos', Contenido: CatalogoVehiculos },
 ]
 
-// Diapositiva 29 del prototipo: Catálogos del gerente. La pestaña activa va en la dirección (?pestana=) para poder enlazarla.
+// Catálogos del gerente. La pestaña activa va en la dirección (?pestana=) para poder enlazarla.
 export default function Catalogos() {
   const [parametros, setParametros] = useSearchParams()
   const activa = PESTANAS.find((p) => p.id === parametros.get('pestana')) ?? PESTANAS[1]
